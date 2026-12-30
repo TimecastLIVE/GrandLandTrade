@@ -1,0 +1,9 @@
+max-distance: 20
+request-timeout-seconds: 30
+countdown-seconds: 3
+shift-right-click: true
+currency-symbol: "⛃"
+blocked-worlds:
+  - mining_world
+  - mining_world_nether
+  - mining_world_the_end

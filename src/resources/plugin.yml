@@ -1,0 +1,23 @@
+name: GrandLandTrade
+version: 1.0.0
+main: com.grandland.trade.GrandLandTradePlugin
+api-version: '1.21'
+depend:
+  - Vault
+description: Dupe-proof 54-slot Split Safe Trade GUI for items and Vault currency (0% tax)
+author: GrandLand
+
+commands:
+  trade:
+    description: Request or accept a safe item & currency trade with a nearby player
+    usage: /trade <player|accept|decline|toggle|reload>
+    aliases: [ptrade, safetrade, deal]
+    permission: grandlandtrade.use
+
+permissions:
+  grandlandtrade.use:
+    description: Allows using the Safe Trade GUI
+    default: true
+  grandlandtrade.admin:
+    description: Allows reloading GrandLandTrade
+    default: op
