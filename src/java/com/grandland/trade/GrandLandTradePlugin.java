@@ -5,6 +5,7 @@ import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -268,7 +269,7 @@ public final class GrandLandTradePlugin extends JavaPlugin implements Listener, 
         if (activeSessions.containsKey(a.getUniqueId())) return "&cYou are already in a trade.";
         if (activeSessions.containsKey(b.getUniqueId())) return "&c" + b.getName() + " is already in a trade.";
         if (isBlockedWorld(a.getWorld().getName()) || isBlockedWorld(b.getWorld().getName())) {
-            return "&cSafe Trading is disabled inside Extraction raid worlds.";
+            return "&cSafe Trading is disabled inside Extraction Raid and State Quarry worlds.";
         }
         if (!a.getWorld().getUID().equals(b.getWorld().getUID())) {
             return "&cYou must be in the same world as &e" + b.getName() + "&c to trade.";
@@ -281,7 +282,9 @@ public final class GrandLandTradePlugin extends JavaPlugin implements Listener, 
     }
 
     private boolean isBlockedWorld(String worldName) {
-        return worldName != null && blockedWorlds.contains(worldName.toLowerCase(Locale.ROOT));
+        if (worldName == null) return false;
+        String low = worldName.toLowerCase(Locale.ROOT);
+        return low.startsWith("mining_world") || low.startsWith("resource_world") || blockedWorlds.contains(low);
     }
 
     private void handleRequest(Player sender, Player target) {
@@ -814,7 +817,24 @@ public final class GrandLandTradePlugin extends JavaPlugin implements Listener, 
             return;
         }
 
-        // Lock session before mutating balances/inventories
+        // Withdraw both Vault legs atomically (with rollback on failure) before locking/swapping items
+        if (s.cashA > 0) {
+            EconomyResponse wrA = economy.withdrawPlayer(pA, s.cashA);
+            if (!wrA.transactionSuccess()) {
+                cancelTrade(s, "&cPayment failed for " + pA.getName() + " — trade cancelled safely.");
+                return;
+            }
+        }
+        if (s.cashB > 0) {
+            EconomyResponse wrB = economy.withdrawPlayer(pB, s.cashB);
+            if (!wrB.transactionSuccess()) {
+                if (s.cashA > 0) economy.depositPlayer(pA, s.cashA);
+                cancelTrade(s, "&cPayment failed for " + pB.getName() + " — trade cancelled safely.");
+                return;
+            }
+        }
+
+        // Lock session before depositing/swapping inventories
         s.closed = true;
         cancelCountdown(s);
         activeSessions.remove(s.idA);
@@ -824,13 +844,11 @@ public final class GrandLandTradePlugin extends JavaPlugin implements Listener, 
         returnCursorIfHolding(pA);
         returnCursorIfHolding(pB);
 
-        // Atomic Vault transfers
+        // Complete Vault deposits
         if (s.cashA > 0) {
-            economy.withdrawPlayer(pA, s.cashA);
             economy.depositPlayer(pB, s.cashA);
         }
         if (s.cashB > 0) {
-            economy.withdrawPlayer(pB, s.cashB);
             economy.depositPlayer(pA, s.cashB);
         }
 

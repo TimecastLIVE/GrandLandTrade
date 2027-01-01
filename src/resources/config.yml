@@ -7,3 +7,5 @@ blocked-worlds:
   - mining_world
   - mining_world_nether
   - mining_world_the_end
+  - resource_world
+  - resource_world_nether
