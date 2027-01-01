@@ -308,18 +308,22 @@ public final class GrandLandTradePlugin extends JavaPlugin implements Listener, 
 
         sender.sendMessage(color("&8[&aTrade&8] &7Sent Safe Trade request to &e" + target.getName() + " &7(expires in " + (requestTimeoutMs / 1000) + "s)."));
 
-        TextComponent msg = new TextComponent(color("&8[&aTrade&8] &e" + sender.getName() + " &7wants to trade! "));
-        TextComponent acceptBtn = new TextComponent(color("&a&l[Accept]"));
-        acceptBtn.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/trade accept " + sender.getName()));
-        acceptBtn.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(color("&aClick to open Safe Trade with " + sender.getName())).create()));
-        TextComponent space = new TextComponent(" ");
-        TextComponent declineBtn = new TextComponent(color("&c&l[Decline]"));
-        declineBtn.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/trade decline " + sender.getName()));
-        declineBtn.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(color("&cClick to decline trade request")).create()));
-        msg.addExtra(acceptBtn);
-        msg.addExtra(space);
-        msg.addExtra(declineBtn);
-        target.spigot().sendMessage(msg);
+        if (target.getName().startsWith(".")) {
+            target.sendMessage(color("&8[&aTrade&8] &e" + sender.getName() + " &7wants to trade! Type &a/trade accept " + sender.getName() + " &7or &c/trade decline " + sender.getName() + "&7."));
+        } else {
+            TextComponent msg = new TextComponent(color("&8[&aTrade&8] &e" + sender.getName() + " &7wants to trade! "));
+            TextComponent acceptBtn = new TextComponent(color("&a&l[Accept]"));
+            acceptBtn.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/trade accept " + sender.getName()));
+            acceptBtn.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(color("&aClick to open Safe Trade with " + sender.getName())).create()));
+            TextComponent space = new TextComponent(" ");
+            TextComponent declineBtn = new TextComponent(color("&c&l[Decline]"));
+            declineBtn.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/trade decline " + sender.getName()));
+            declineBtn.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(color("&cClick to decline trade request")).create()));
+            msg.addExtra(acceptBtn);
+            msg.addExtra(space);
+            msg.addExtra(declineBtn);
+            target.spigot().sendMessage(msg);
+        }
         target.playSound(target.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.3f);
     }
 
